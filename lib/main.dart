@@ -1,52 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'screens/home_screen.dart';
-import 'theme/theme_notifier.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (_) => ThemeNotifier(),
-      child: const MyApp(),
-    ),
-  );
+import 'core/router/app_router.dart';
+import 'core/theme/app_theme.dart';
+import 'core/theme/theme_controller.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const ProviderScope(child: EasyFitApp()));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class EasyFitApp extends ConsumerWidget {
+  const EasyFitApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final themeNotifier = context.watch<ThemeNotifier>();
-
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider);
+    return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      themeMode: themeNotifier.themeMode,
-
-      //Light Theme
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.blue,
-        brightness: Brightness.light,
-        textTheme: const TextTheme(
-          titleLarge: TextStyle(color: Colors.black),
-          titleMedium: TextStyle(color: Colors.black87),
-          bodyMedium: TextStyle(color: Colors.black54),
-        ),
-      ),
-      //Dark Mode theme
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.blue,
-        brightness: Brightness.dark,
-        textTheme: const TextTheme(
-          titleLarge: TextStyle(color: Colors.white),
-          titleMedium: TextStyle(color: Colors.white70),
-          bodyMedium: TextStyle(color: Colors.white60),
-        ),
-      ),
-
-      home: const HomeScreen(),
+      title: 'EasyFit',
+      theme: AppTheme.lightTheme(),
+      darkTheme: AppTheme.darkTheme(),
+      themeMode: mode,
+      routerConfig: appRouter,
     );
   }
 }
